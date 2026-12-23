@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentWeb Inspector &amp; Trust Verifier — Open Agentic Web (MVP 0.3)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>AgentWeb Inspector &amp; Trust Verifier</h1>
+        <p class="subtitle">Open Agentic Web MVP Profile 0.3 • Conformance Auditor, Security Scanner &amp; Multi-Agent Browser Runtime</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <a class="pill" href="./agent-manifest.json" target="_blank">agent-manifest.json</a>
+      <a class="pill" href="./agent_inspector.network.json" target="_blank">network.json</a>
+      <a class="pill" href="./agent-mcp.json" target="_blank">agent-mcp.json</a>
+      <span class="pill pill-green">€0 Host Cost • BYOK Ready</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Audit Controls -->
+    <section class="card controls-card">
+      <div class="url-row">
+        <input id="urlInput" type="url" placeholder="Enter any Open Agentic Website URL (e.g. http://127.0.0.1:8084)" />
+        <button id="auditUrlBtn" class="btn btn-primary">Audit Live URL</button>
+        <button id="togglePasteBtn" class="btn btn-secondary">Paste JSON Bundle</button>
+      </div>
+      <div class="preset-row">
+        <span class="label">Quick Presets:</span>
+        <button class="chip active" data-preset="self">Self-Audit: AgentWeb Inspector</button>
+        <button class="chip" data-preset="little_oven_pizza">Reference: Little Oven Pizza</button>
+        <button class="chip" data-preset="vulnerable_demo">Vulnerable Demo: LeakyShop AI</button>
+      </div>
+      <div id="pastePanel" class="paste-panel hidden">
+        <div class="paste-grid">
+          <div>
+            <label for="pasteManifest">agent-manifest.json</label>
+            <textarea id="pasteManifest" rows="6" placeholder='{"brand":"My Agent Site", ...}'></textarea>
+          </div>
+          <div>
+            <label for="pasteNetwork">*.network.json</label>
+            <textarea id="pasteNetwork" rows="6" placeholder='{"max_steps":12, "tools":[...]}'></textarea>
+          </div>
+        </div>
+        <button id="runPasteBtn" class="btn btn-primary">Run Custom Audit</button>
+      </div>
+      <div id="statusBanner" class="status-banner hidden"></div>
+    </section>
+
+    <!-- Score & Topology Grid -->
+    <section class="grid-2">
+      <div class="card score-card">
+        <div class="card-head">
+          <div>
+            <h2 id="targetBrand">Loading...</h2>
+            <p id="targetUrl" class="mono muted"></p>
+          </div>
+          <div class="score-badge-wrap">
+            <div id="scoreNumber" class="score-number">--</div>
+            <div id="verdictPill" class="verdict-pill">--</div>
+          </div>
+        </div>
+        <div id="dimensionsList" class="dimensions-list"></div>
+        <div class="export-row">
+          <button id="copyBadgeBtn" class="btn btn-secondary">Copy Trust Badge JSON</button>
+          <button id="downloadMdBtn" class="btn btn-secondary">Download Markdown Report</button>
+        </div>
+      </div>
+
+      <div class="card graph-card">
+        <div class="card-head">
+          <h2>Multi-Agent Topology Graph</h2>
+          <span id="graphMeta" class="muted mono"></span>
+        </div>
+        <div class="graph-canvas">
+          <svg id="topologySvg" viewBox="0 0 640 310" width="100%" height="310"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="dot dot-front"></i> front_man</span>
+          <span><i class="dot dot-agent"></i> sub-agent</span>
+          <span><i class="dot dot-tool"></i> website_* tool</span>
+          <span><i class="dot dot-peer"></i> peer origin</span>
+          <span><i class="dot dot-err"></i> missing/cycle</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22-Check Audit Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>MVP Profile 0.3 Conformance &amp; Security Checks (<span id="checkCount">0/21</span>)</h2>
+        <div class="filter-group">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="failed">Failed Only</button>
+          <button class="chip" data-filter="passed">Passed</button>
+        </div>
+      </div>
+      <div id="checksTable" class="checks-table"></div>
+    </section>
+
+    <!-- Live Browser Agent Network Assistant -->
+    <section class="card assistant-card">
+      <div class="card-head">
+        <div>
+          <h2>Ask AgentWeb Inspector (Live Browser Agent Network)</h2>
+          <p class="muted">Runs <code>agent_inspector.network.json</code> (4 agents: <code>trust_frontman</code>, <code>spec_auditor</code>, <code>security_reviewer</code>, <code>peer_graph_analyst</code>) directly in your browser.</p>
+        </div>
+        <button id="toggleByokBtn" class="btn btn-secondary">⚙ AI Model / BYOK Settings</button>
+      </div>
+
+      <div id="byokPanel" class="byok-panel hidden">
+        <div class="byok-grid">
+          <div>
+            <label for="providerSelect">Inference Provider</label>
+            <select id="providerSelect">
+              <option value="local">Local Deterministic Engine (€0, No Key)</option>
+              <option value="otari">Mozilla Otari (BYOK)</option>
+              <option value="openrouter">OpenRouter (BYOK)</option>
+              <option value="openai">OpenAI (BYOK)</option>
+              <option value="ollama">Local Ollama (http://localhost:11434/v1)</option>
+            </select>
+          </div>
+          <div>
+            <label for="modelInput">Model</label>
+            <input id="modelInput" type="text" value="alibaba/qwen3.8-flash" />
+          </div>
+          <div>
+            <label for="apiKeyInput">Visitor API Key (stored in browser localStorage only)</label>
+            <input id="apiKeyInput" type="password" placeholder="Optional — leave blank for €0 local mode" />
+          </div>
+        </div>
+        <div class="byok-actions">
+          <button id="saveByokBtn" class="btn btn-primary">Save Settings</button>
+          <span id="byokStatus" class="muted">Mode: Local Deterministic (€0)</span>
+        </div>
+      </div>
+
+      <div class="sample-queries">
+        <button class="chip query-chip">Audit this website and show its trust score</button>
+        <button class="chip query-chip">Inspect the vulnerable demo site and list every security risk</button>
+        <button class="chip query-chip">Compare Little Oven Pizza against AgentWeb Inspector</button>
+        <button class="chip query-chip">Generate a Trust Badge JSON for the current audit</button>
+      </div>
+
+      <div class="chat-layout">
+        <div class="chat-col">
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Ask trust_frontman anything or paste an https:// Open Agentic Website URL..." />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+        <div class="trace-col">
+          <h3>Live Agent Execution Trace</h3>
+          <div id="traceLog" class="trace-log mono"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Visitor Consent Modal (MVP Profile 0.3 Trust Boundary) -->
+  <div id="consentModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Visitor Consent Required</h3>
+      <p id="consentDesc"></p>
+      <pre id="consentArgs" class="mono"></pre>
+      <p class="muted small">Your BYOK API key and private context will NOT be sent to the remote site.</p>
+      <div class="modal-actions">
+        <button id="consentDenyBtn" class="btn btn-secondary">Decline</button>
+        <button id="consentAllowBtn" class="btn btn-primary">Approve Fetch</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

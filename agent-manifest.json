@@ -1,0 +1,138 @@
+{
+  "spec_version": "oaw-mvp-0.3",
+  "brand": "AgentWeb Inspector & Trust Verifier",
+  "description": "Audit, visualize, and verify any Open Agentic Website against MVP Profile 0.3 — directly in your browser or CI pipeline, with zero server-side LLM cost.",
+  "networks": [
+    {
+      "name": "agent_inspector",
+      "front_man": "trust_frontman",
+      "hocon": "./agent_inspector.network.json",
+      "description": "Multi-agent conformance auditor, security reviewer, and peer-graph analyst for Open Agentic Websites.",
+      "tags": [
+        "agentified-website",
+        "trust-verifier",
+        "security",
+        "developer-tools",
+        "oaw-mvp-0.3"
+      ],
+      "sample_queries": [
+        "Audit this website and show its trust score",
+        "Inspect the vulnerable demo site and list every security risk",
+        "Compare Little Oven Pizza against AgentWeb Inspector",
+        "Generate a machine-readable Trust Badge JSON for the current audit"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "default_model": "alibaba/qwen3.8-flash",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "supported_providers": [
+      {
+        "id": "local",
+        "label": "Local Deterministic Engine (€0, No Key)",
+        "base_url": "local://deterministic"
+      },
+      {
+        "id": "otari",
+        "label": "Mozilla Otari (BYOK)",
+        "base_url": "https://api.otari.ai/api/v1"
+      },
+      {
+        "id": "openrouter",
+        "label": "OpenRouter (BYOK)",
+        "base_url": "https://openrouter.ai/api/v1"
+      },
+      {
+        "id": "openai",
+        "label": "OpenAI (BYOK)",
+        "base_url": "https://api.openai.com/v1"
+      },
+      {
+        "id": "ollama",
+        "label": "Local Ollama (BYOK / Free)",
+        "base_url": "http://localhost:11434/v1"
+      }
+    ]
+  },
+  "allowed_peers": [
+    "https://worldwideagenticweb.org"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "require_visitor_consent": true,
+    "note": "Fetches external agentic websites only after explicit visitor approval; never forwards visitor API keys or private context."
+  },
+  "actions": {
+    "agentTools": [
+      {
+        "name": "website_get_inspector_state",
+        "effect": "read",
+        "requires_consent": false,
+        "description": "Reads the currently loaded audit report, active target site, presets, and trust score."
+      },
+      {
+        "name": "website_load_preset",
+        "effect": "write",
+        "requires_consent": false,
+        "description": "Loads one of the built-in site bundles (self, little_oven_pizza, vulnerable_demo) and runs a full 21-check audit."
+      },
+      {
+        "name": "website_audit_url",
+        "effect": "write",
+        "requires_consent": true,
+        "description": "Fetches a remote Open Agentic Website URL over CORS and runs a live MVP Profile 0.3 conformance and security audit."
+      },
+      {
+        "name": "website_compare_presets",
+        "effect": "read",
+        "requires_consent": false,
+        "description": "Compares two Open Agentic Website bundles side by side across all 5 trust dimensions."
+      },
+      {
+        "name": "website_export_badge",
+        "effect": "read",
+        "requires_consent": false,
+        "description": "Generates a signed-structure Trust Attestation Badge JSON and Markdown report for the active audit."
+      }
+    ]
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agent_inspector",
+    "front_man": "trust_frontman",
+    "available": false,
+    "reason": "Static browser-first bundle; full client-side runtime and CLI validator included."
+  },
+  "theme": {
+    "primary": "#6366f1",
+    "accent": "#10b981"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agent_inspector",
+        "front_man": "trust_frontman",
+        "aliases": [
+          "agent_inspector",
+          "trust_frontman",
+          "oaw_auditor"
+        ],
+        "url": "./agent_inspector.network.json"
+      }
+    ],
+    "imports": [],
+    "bridge": "./bridge/index.html",
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "runtime_entry": "./runtime/agent-runtime.js"
+  }
+}

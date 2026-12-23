@@ -1,0 +1,30 @@
+{
+  "name": "agentweb-inspector",
+  "version": "1.0.0",
+  "description": "AgentWeb Inspector & Trust Verifier — Conforming Open Agentic Website + Zero-Dependency Conformance & Security Validator (MVP Profile 0.3)",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "oaw-audit": "./bin/oaw-audit.mjs"
+  },
+  "exports": {
+    ".": "./lib/oaw-validator.mjs"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "audit": "node bin/oaw-audit.mjs . --min-score 95",
+    "test": "node test/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "open-agentic-web",
+    "neuro-san",
+    "agent-manifest",
+    "trust-verifier",
+    "browser-agents",
+    "byok",
+    "mcp"
+  ]
+}

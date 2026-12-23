@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AgentWeb Inspector — Open Agentic Web Peer Bridge</title>
+</head>
+<body>
+  <script type="module">
+    import { auditBundle } from "../lib/oaw-validator.mjs";
+
+    // Conforming cross-origin browser peer bridge (nsdeploy-link/v1)
+    window.addEventListener("message", async (event) => {
+      const msg = event.data;
+      if (!msg || msg.protocol !== "nsdeploy-link/v1" || msg.type !== "oaw-peer-request") return;
+
+      const reply = (payload) => {
+        event.source?.postMessage(
+          {
+            protocol: "nsdeploy-link/v1",
+            type: "oaw-peer-response",
+            requestId: msg.requestId || null,
+            from: "agent_inspector",
+            ...payload
+          },
+          event.origin === "null" ? "*" : event.origin
+        );
+      };
+
+      try {
+        if (msg.action === "audit_bundle" && msg.manifest && msg.network) {
+          const report = auditBundle({
+            siteUrl: msg.siteUrl || event.origin || "peer://unknown",
+            manifest: msg.manifest,
+            network: msg.network,
+            agentMcp: msg.agentMcp || null,
+            corsOrigin: msg.corsOrigin ?? "*",
+            hasWellKnown: msg.hasWellKnown ?? true
+          });
+          reply({ ok: true, report });
+          return;
+        }
+
+        if (msg.action === "ping") {
+          reply({
+            ok: true,
+            network: "agent_inspector",
+            front_man: "trust_frontman",
+            capabilities: ["audit_bundle", "ping"]
+          });
+          return;
+        }
+
+        reply({ ok: false, error: "Unsupported bridge action. Supported: ping, audit_bundle." });
+      } catch (err) {
+        reply({ ok: false, error: String(err?.message || err) });
+      }
+    });
+  </script>
+</body>
+</html>
